@@ -23,6 +23,14 @@ export async function generateMetadata({ params }: { params: Promise<{ address: 
   return {
     title: `$${c.symbol} holders, churn and trading`,
     alternates: { canonical: `/coin/${c.address}/` },
+    // Measured 2026-12-08 in Search Console: the 29 indexed /coin/ pages held 47 impressions and
+    // ZERO clicks over 28 days, i.e. 29% of the whole domain's indexed surface for 2.7% of its
+    // volume. They are index bloat diluting rebelstudiossoftware.com, so keep them out of search.
+    // `follow: true` on purpose -- the crawler should still traverse their links.
+    // NOT a robots.txt Disallow: that would stop the crawler READING this noindex, and the already
+    // indexed URLs would linger instead of dropping. Farcaster embeds are unaffected; the mini-app
+    // scraper reads the meta below directly, not the search index.
+    robots: { index: false, follow: true },
     description: `${name}'s Zora creator coin: ${int(c.holders)} holders, trading patterns, holder churn and how much of their audience holds it.`,
     openGraph: { images: [{ url: card, width: 1200, height: 630 }] },
     // a cast of this page shows this coin's own 3:2 card

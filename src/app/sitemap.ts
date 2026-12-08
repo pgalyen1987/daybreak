@@ -1,5 +1,4 @@
 import type { MetadataRoute } from "next";
-import { allCoins } from "@/lib/queries";
 
 // Written at build time like every page, so it always lists exactly the coins that have pages.
 const APP = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
@@ -15,8 +14,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${APP}/rewards/`, lastModified: built, changeFrequency: "hourly", priority: 0.8 },
     { url: `${APP}/tags/`, lastModified: built, changeFrequency: "hourly", priority: 0.7 },
     { url: `${APP}/method/`, changeFrequency: "monthly", priority: 0.4 },
-    // No lastmod on coin pages: it would only record the hourly rebuild, and IndexNow (which reads
-    // this file daily) would resend all of them every day. New coins still get submitted once.
-    ...allCoins().map((c) => ({ url: `${APP}/coin/${c.address}/`, changeFrequency: "daily" as const, priority: 0.6 })),
+    // Coin pages are deliberately NOT listed. They carry `robots: { index: false }` (see
+    // coin/[address]/page.tsx): measured 2026-12-08, the 29 indexed ones held 47 impressions and
+    // ZERO clicks in 28 days -- 29% of the domain's indexed surface for 2.7% of its volume.
+    // Dropping them here also stops IndexNow (which reads this file daily) submitting them.
   ];
 }
